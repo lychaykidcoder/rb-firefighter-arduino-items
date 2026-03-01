@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fire-Bot Project Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+    <style>
+        :root {
+            /* Hyper-realistic glass variables */
+            --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.01) 100%);
+            --glass-border-top: rgba(255, 255, 255, 0.3);
+            --glass-border-left: rgba(255, 255, 255, 0.2);
+            --glass-border-dark: rgba(255, 255, 255, 0.05);
+            --glass-glow: inset 0 0 20px rgba(255, 255, 255, 0.05);
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --owned: #10b981;
+            --needed: #ff4757;
+            --accent: #3b82f6;
+        }
+
+        body {
+            margin: 0;
+            padding: 50px 20px;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            /* Deep, vibrant dark mode background to make the glass pop */
+            background: linear-gradient(-45deg, #0b0f19, #1e102f, #091a38, #050b14);
+            background-size: 400% 400%;
+            animation: gradientBG 20s ease infinite;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .title-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 5px;
+            z-index: 10;
+        }
+
+        h1.hero-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin: 0;
+            background: linear-gradient(90deg, #ff4757, #ffa502, #3b82f6, #2ed573, #ff4757);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shine 4s linear infinite;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .emoji-fire, .emoji-drop {
+            font-size: 3rem;
+            display: inline-block;
+            filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            margin-bottom: 60px;
+            text-align: center;
+            font-weight: 300;
+            letter-spacing: 2px;
+            background: var(--glass-bg);
+            padding: 12px 35px;
+            border-radius: 30px;
+            backdrop-filter: blur(25px) saturate(200%);
+            -webkit-backdrop-filter: blur(25px) saturate(200%);
+            border-top: 1px solid var(--glass-border-top);
+            border-left: 1px solid var(--glass-border-left);
+            border-bottom: 1px solid var(--glass-border-dark);
+            border-right: 1px solid var(--glass-border-dark);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 35px;
+            max-width: 1300px;
+            width: 100%;
+            z-index: 5;
+        }
+
+        /* REAL LIQUID GLASS CARD */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            border-radius: 35px;
+            display: flex;
+            flex-direction: column;
+            border-top: 1px solid var(--glass-border-top);
+            border-left: 1px solid var(--glass-border-left);
+            border-bottom: 1px solid var(--glass-border-dark);
+            border-right: 1px solid var(--glass-border-dark);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), var(--glass-glow);
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+        }
+
+        /* Glass Surface Reflection */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border-radius: 35px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 30%);
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.8), inset 0 0 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .img-container {
+            width: 100%;
+            height: 240px;
+            border-radius: 35px 35px 0 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-bottom: 1px solid var(--glass-border-dark);
+            cursor: zoom-in;
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+            background: #0f172a;
+        }
+
+        .card:hover img {
+            transform: scale(1.08) rotate(1deg);
+        }
+
+        .card-content {
+            padding: 30px 25px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            z-index: 5;
+            border-radius: 0 0 35px 35px;
+        }
+
+        .card h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.4;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .badge {
+            align-self: flex-start;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        .badge.have {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border-top: 1px solid rgba(16, 185, 129, 0.5);
+            border-left: 1px solid rgba(16, 185, 129, 0.3);
+            border-bottom: 1px solid transparent;
+            border-right: 1px solid transparent;
+        }
+
+        .badge.need {
+            background: rgba(255, 71, 87, 0.15);
+            color: #ff6b81;
+            border-top: 1px solid rgba(255, 71, 87, 0.5);
+            border-left: 1px solid rgba(255, 71, 87, 0.3);
+            border-bottom: 1px solid transparent;
+            border-right: 1px solid transparent;
+        }
+
+        .buy-btn {
+            display: block;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            text-align: center;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: auto;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-top: 1px solid var(--glass-border-top);
+            border-left: 1px solid var(--glass-border-left);
+            border-bottom: 1px solid var(--glass-border-dark);
+            border-right: 1px solid var(--glass-border-dark);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .buy-btn::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+
+        .buy-btn:hover::before {
+            left: 150%;
+        }
+
+        .buy-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        /* MODALS */
+        #lightbox, #choiceModal, #profModal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none; justify-content: center;
+            align-items: center; z-index: 1000;
+            backdrop-filter: blur(40px) saturate(180%);
+            -webkit-backdrop-filter: blur(40px) saturate(180%);
+        }
+
+        #lightbox { cursor: zoom-out; }
+
+        #lightbox img {
+            max-width: 90%; max-height: 85vh;
+            border-radius: 35px;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+            border-top: 1px solid var(--glass-border-top);
+            border-left: 1px solid var(--glass-border-left);
+        }
+
+        .modal-box {
+            background: var(--glass-bg);
+            border-top: 1px solid var(--glass-border-top);
+            border-left: 1px solid var(--glass-border-left);
+            border-bottom: 1px solid var(--glass-border-dark);
+            border-right: 1px solid var(--glass-border-dark);
+            border-radius: 40px;
+            padding: 40px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.8), var(--glass-glow);
+            position: relative;
+        }
+
+        .prof-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .prof-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            padding: 5px;
+            border: 2px solid rgba(255,255,255,0.4);
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.5);
+        }
+
+        .prof-dialog h2 {
+            margin: 0 0 10px 0;
+            font-family: 'Orbitron', sans-serif;
+            color: #a78bfa;
+            letter-spacing: 1px;
+        }
+
+        .prof-dialog p {
+            font-size: 1rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .modal-box h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .modal-option {
+            display: block;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            border-top: 1px solid var(--glass-border-top);
+            border-left: 1px solid var(--glass-border-left);
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .modal-option:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.03);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .modal-close {
+            display: inline-block;
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff6b81;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 20px;
+            font-weight: 600;
+            border-top: 1px solid rgba(255, 71, 87, 0.5);
+            border-left: 1px solid rgba(255, 71, 87, 0.3);
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 71, 87, 0.5);
+            color: white;
+            box-shadow: 0 10px 20px rgba(255, 71, 87, 0.3);
+        }
+
+        .card, .title-container, .subtitle { opacity: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="title-container">
+        <span class="emoji-fire">🔥</span>
+        <h1 class="hero-title">Fire-Bot Hardware</h1>
+        <span class="emoji-drop">💧</span>
+    </div>
+    <p class="subtitle">Arduino Fire-Fighting Robot Inventory | សម្ភារៈត្រូវការ</p>
+
+    <div class="grid">
+        <div class="card owned">
+            <div class="img-container">
+                <img src="L298N.png" alt="L298N Module" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=L298N+Module'">
+            </div>
+            <div class="card-content">
+                <h3>L298N Motor Driver</h3>
+                <span class="badge have">✅ Already Have មានហើយ</span>
+            </div>
+        </div>
+        
+        <div class="card owned">
+            <div class="img-container">
+                <img src="Juperwires.png" alt="Jumper Wires" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=Jumper+Wires'">
+            </div>
+            <div class="card-content">
+                <h3>Jumper Wires</h3>
+                <span class="badge have">✅ Already Have មានហើយ</span>
+            </div>
+        </div>
+        
+        <div class="card needed">
+            <div class="img-container">
+                <img src="Arduino_Uno_-_R3.jpg" alt="Arduino UNO" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=Arduino+UNO'">
+            </div>
+            <div class="card-content">
+                <h3>Arduino UNO R3</h3>
+                <span class="badge need">⏳ Need to Buy</span>
+                <a href="https://letstore.io/products/uno-r3-board-atmega328p-ch340g-with-usb-cable-for-arduino?_pos=2&_sid=74edf79d7&_ss=r&variant=40616895053867" target="_blank" class="buy-btn">🛒 Buy Now</a>
+            </div>
+        </div>
+        
+        <div class="card needed">
+            <div class="img-container">
+                <img src="4Pin-KY-026-Flame-Sensor-Module-1.png" alt="Flame Sensors" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=Flame+Sensors'">
+            </div>
+            <div class="card-content">
+                <h3>IR 4-Pin Flame Sensors (x3)</h3>
+                <span class="badge need">⏳ Need to Buy</span>
+                <a href="https://letstore.io/products/flame-sensor-module-4p-ky-026?_pos=1&_sid=d4caef2f2&_ss=r&variant=40617724772395" target="_blank" class="buy-btn">🛒 Buy Now</a>
+            </div>
+        </div>
+        
+        <div class="card needed">
+            <div class="img-container">
+                <img src="Robot Chasis.png" alt="Chassis" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=Robot+Chassis'">
+            </div>
+            <div class="card-content">
+                <h3>Robot Chassis Kit</h3>
+                <span class="badge need">⏳ Need to Buy</span>
+                <a href="https://letstore.io/collections/robotic/products/aluminum-4wd-smart-robot-car-chassis-kit-robotic-cars-with-4pcs-dc-motor-wheels?_pos=6&_sid=eebb1faed&_ss=r&variant=40638982160427" target="_blank" class="buy-btn">🛒 Buy Now</a>
+            </div>
+        </div>
+
+        <div class="card needed">
+            <div class="img-container">
+                <img src="Bo motors + Wheels.jpg" alt="BO Motors" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=BO+Motors'">
+            </div>
+            <div class="card-content">
+                <h3>BO Motors + Wheels (x4)</h3>
+                <span class="badge need">⏳ Need to Buy</span>
+                <a href="#" class="buy-btn multi-btn" data-links="https://letstore.io/products/gear-motor-dc-motor-gearbox-dc3-12v-1-48-200rpm-yellow-tt-motor-for-smart-car-robot?variant=40638981144619, https://letstore.io/products/wheel-65mm-for-tt-motor-yellow?variant=40638981472299">🛒 Buy Now</a>
+            </div>
+        </div>
+        
+        <div class="card needed">
+            <div class="img-container">
+                <img src="Breadboard-830-1.jpg" alt="Breadboard" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=Breadboard'">
+            </div>
+            <div class="card-content">
+                <h3>Solder-less Breadboard</h3>
+                <span class="badge need">⏳ Need to Buy</span>
+                <a href="https://letstore.io/products/mb-102-830-points-solderless-breadboard-prototype-board?_pos=2&_sid=7c7292675&_ss=r&variant=40625088102443" target="_blank" class="buy-btn">🛒 Buy Now</a>
+            </div>
+        </div>
+        
+        <div class="card needed">
+            <div class="img-container">
+                <img src="sg90-mini-servo-600x600.jpg" alt="Mini Servo" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=Mini+Servo'">
+            </div>
+            <div class="card-content">
+                <h3>SG90 Mini Servo</h3>
+                <span class="badge need">⏳ Need to Buy</span>
+                <a href="https://letstore.io/products/sg90-9g-mini-micro-servo-plastic-gear-small-size-4-8-6v?_pos=1&_sid=fd7b07dd4&_ss=r&variant=40638981013547" target="_blank" class="buy-btn">🛒 Buy Now</a>
+            </div>
+        </div>
+
+        <div class="card needed">
+            <div class="img-container">
+                <img src="mini-water-pump-dc-3v-5v-micro-1m-clear-vinyl-tubing-flexible-original-imahyqdfubpdufxm.webp" alt="Water Pump" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=Water+Pump'">
+            </div>
+            <div class="card-content">
+                <h3>5-9V Water Pump + Pipe</h3>
+                <span class="badge need">⏳ Need to Buy</span>
+                <a href="#" class="buy-btn multi-btn" data-links="https://letstore.io/collections/robotic/products/water-pump-dc3v-4-5v-5v-6v-amphibious?_pos=1&_sid=100774da8&_ss=r&variant=40638981373995, https://letstore.io/products/pipe-1-meter-clear-flexible-pvc-tubing-water-pipe-size-6mm-id-x-8mm-od?_pos=1&_sid=5891f5ec4&_ss=r&variant=40768996999211">🛒 Buy Now</a>
+            </div>
+        </div>
+        
+        <div class="card needed">
+            <div class="img-container">
+                <img src="bottle.png" alt="Water Tank" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=Water+Bottle'">
+            </div>
+            <div class="card-content">
+                <h3>Water Tank / Bottle</h3>
+                <span class="badge need">⏳ Need to Buy</span>
+                <a onclick="openProf(event)" href="#" class="buy-btn" style="background: rgba(255,255,255,0.02);">🏫 Local Store</a>
+            </div>
+        </div>
+        
+        <div class="card needed">
+            <div class="img-container">
+                <img src="lithium-battery-18650-3500mah.jpg" alt="Batteries" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=18650+Batteries'">
+            </div>
+            <div class="card-content">
+                <h3>3.7V 18650 Batteries (x2)</h3>
+                <span class="badge need">⏳ Need to Buy</span>
+                <a href="https://letstore.io/collections/robotic/products/battery-3-7v-18650-lithium-2500mah?_pos=1&_sid=ff5969f05&_ss=r&variant=40618450583595" target="_blank" class="buy-btn">🛒 Buy Now</a>
+            </div>
+        </div>
+
+        <div class="card needed">
+            <div class="img-container">
+                <img src="tip.jpg" alt="Transistor Circuit" onclick="openLightbox(this.src)" onerror="this.src='https://via.placeholder.com/400x300/0f172a/ffffff?text=Transistor+Kit'">
+            </div>
+            <div class="card-content">
+                <h3>TIP-122 + 104pf + 1K Resistor</h3>
+                <span class="badge need">⏳ Need to Buy</span>
+                <a href="#" class="buy-btn multi-btn" data-links="https://letstore.io/products/tip122-npn-power-transistor-to-220-dip?variant=40616795668523, https://letstore.io/products/ceramic-capacitors-kit-300pcs?variant=41060062396459, https://letstore.io/products/resistor-1k-9k1-1-4w-0-25w-1-metal-film?_pos=1&_sid=b1634f203&_ss=r&variant=40616730918955">🛒 Buy Now</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="lightbox" onclick="closeLightbox()">
+        <img id="lightbox-img" src="" alt="Zoomed Image">
+    </div>
+
+    <div id="choiceModal">
+        <div class="modal-box" id="modalBox">
+            <h2>Select Item to Buy</h2>
+            <div id="modalOptions"></div>
+            <a href="#" class="modal-close" onclick="closeModal(event, 'choiceModal', 'modalBox')" style="margin-top: 20px;">Cancel</a>
+        </div>
+    </div>
+
+    <div id="profModal">
+        <div class="modal-box" id="profBox">
+            <div class="prof-box">
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Professor&backgroundColor=0f172a" alt="Professor Roboto" class="prof-avatar">
+                <div class="prof-dialog">
+                    <h2>មិនបាច់រកទិញតាមOnlineទេ</h2>
+                    <p>"របស់នេះងាយស្រួលរកទិញទេហើយអានឹងយើងត្រូវកាត់ធ្វើខ្លួនឯង!"</p>
+                    <a href="#" class="modal-close" onclick="closeModal(event, 'profModal', 'profBox')">យល់ហើយ!</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openLightbox(src) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            lightboxImg.src = src;
+            lightbox.style.display = 'flex';
+            
+            gsap.fromTo("#lightbox-img", 
+                { scale: 0.7, opacity: 0, rotationY: -15 }, 
+                { scale: 1, opacity: 1, rotationY: 0, duration: 0.8, ease: "elastic.out(1, 0.5)" }
+            );
+            gsap.fromTo("#lightbox", 
+                { opacity: 0 }, 
+                { opacity: 1, duration: 0.4 }
+            );
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            gsap.to("#lightbox-img", { 
+                scale: 0.8, opacity: 0, duration: 0.3, ease: "power2.in"
+            });
+            gsap.to("#lightbox", {
+                opacity: 0, duration: 0.3, delay: 0.1,
+                onComplete: () => { lightbox.style.display = 'none'; }
+            });
+        }
+
+        // Logic for Multi-Choice Buttons
+        document.querySelectorAll('.card').forEach(card => {
+            const titleElement = card.querySelector('h3');
+            const btn = card.querySelector('.multi-btn');
+            
+            if (titleElement && btn) {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    // Grab the raw links from the HTML attribute
+                    const rawLinks = btn.getAttribute('data-links');
+                    openChoiceModal(titleElement.innerText, rawLinks);
+                });
+            }
+        });
+
+        function openChoiceModal(fullTitle, rawLinks) {
+            const modal = document.getElementById('choiceModal');
+            const optionsContainer = document.getElementById('modalOptions');
+            optionsContainer.innerHTML = '';
+
+            // Clean title and split items
+            const cleanTitle = fullTitle.replace(/\(x\d+\)/g, '').trim();
+            const items = cleanTitle.split('+');
+            
+            // Split links string by comma, default to empty array if missing
+            const linksArray = rawLinks ? rawLinks.split(',') : [];
+
+            items.forEach((item, index) => {
+                const linkElement = document.createElement('a');
+                
+                // Try to grab the matching link from the data-links array
+                const targetUrl = linksArray[index] ? linksArray[index].trim() : '#';
+                
+                linkElement.href = targetUrl;
+                linkElement.className = 'modal-option';
+                linkElement.innerText = '🛒 Buy ' + item.trim();
+                
+                // If there's a real link, open in new tab. If not, just alert.
+                if (targetUrl !== '#') {
+                    linkElement.target = '_blank';
+                } else {
+                    linkElement.onclick = (e) => {
+                        e.preventDefault();
+                        alert('No link provided for ' + item.trim() + '. Add it to data-links!');
+                    };
+                }
+                
+                optionsContainer.appendChild(linkElement);
+            });
+
+            modal.style.display = 'flex';
+            
+            gsap.fromTo("#modalBox",
+                { scale: 0.8, opacity: 0, y: 30 },
+                { scale: 1, opacity: 1, y: 0, duration: 0.6, ease: "back.out(1.5)" }
+            );
+            gsap.fromTo("#choiceModal",
+                { opacity: 0 },
+                { opacity: 1, duration: 0.3 }
+            );
+        }
+
+        function openProf(e) {
+            e.preventDefault();
+            const modal = document.getElementById('profModal');
+            modal.style.display = 'flex';
+            
+            gsap.fromTo("#profBox",
+                { scale: 0.8, opacity: 0, rotationX: 20 },
+                { scale: 1, opacity: 1, rotationX: 0, duration: 0.7, ease: "elastic.out(1, 0.6)" }
+            );
+            gsap.fromTo("#profModal",
+                { opacity: 0 },
+                { opacity: 1, duration: 0.3 }
+            );
+        }
+
+        function closeModal(e, modalId, boxId) {
+            if(e) e.preventDefault();
+            const modal = document.getElementById(modalId);
+            
+            gsap.to(`#${boxId}`, {
+                scale: 0.9, opacity: 0, y: -20, duration: 0.3, ease: "power2.in"
+            });
+            gsap.to(`#${modalId}`, {
+                opacity: 0, duration: 0.3, delay: 0.1,
+                onComplete: () => { modal.style.display = 'none'; }
+            });
+        }
+
+        window.addEventListener('load', () => {
+            gsap.to(".title-container", { opacity: 1, y: 0, duration: 1.2, ease: "elastic.out(1, 0.7)", startAt: {y: -40} });
+            gsap.to(".subtitle", { opacity: 1, y: 0, duration: 1, delay: 0.2, ease: "power3.out", startAt: {y: -20} });
+
+            gsap.to(".emoji-fire", {
+                y: -10,
+                rotation: 10,
+                repeat: -1,
+                yoyo: true,
+                duration: 1.5,
+                ease: "sine.inOut"
+            });
+
+            gsap.to(".emoji-drop", {
+                y: 10,
+                rotation: -10,
+                repeat: -1,
+                yoyo: true,
+                duration: 1.5,
+                ease: "sine.inOut",
+                delay: 0.75
+            });
+
+            gsap.to(".card", {
+                duration: 0.9,
+                y: 0,
+                opacity: 1,
+                stagger: 0.1, 
+                ease: "back.out(1.4)",
+                startAt: {y: 60, scale: 0.95}
+            });
+        });
+    </script>
+</body>
+</html>
